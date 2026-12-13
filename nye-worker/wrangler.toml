@@ -1,0 +1,15 @@
+# New Year's Eve party only. Separate from ../worker (the original reidsparty.com backend):
+# its own Worker, its own database, its own passcode. Nothing here can touch that one.
+name = "reidsparty-nye"
+main = "src/index.js"
+compatibility_date = "2026-07-01"
+account_id = "f55e7db86bfb513ac2a7cd178b9887a0"
+workers_dev = true
+
+# Secrets, never in this public repo (locally they live in .dev.vars):
+#   PASS   the passcode for reidsparty.com/nye-list
+#   PARTY  {"date","time","place","map","dress"} as JSON, sent only to people with a real link
+[[d1_databases]]
+binding = "DB"
+database_name = "reidsparty-nye"
+database_id = "01a14721-178c-4bcd-8371-786482f06049"

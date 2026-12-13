@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You're invited</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0207">
+<meta property="og:title" content="You're invited">
+<meta property="og:description" content="Open it and drink up.">
+<meta property="og:image" content="https://reidsparty.com/nye-film/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- No ad pixel and no visit counter here on purpose: this is a private invite. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0207'/%3E%3Cpath d='M21 20h22v34H21z' fill='%23ff5f9c'/%3E%3Cpath d='M20 9h24v46H20z' fill='none' stroke='%23fff0ea' stroke-width='3'/%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,28,600&family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --room:#0a0207;
+  --lit:#fff0ea;
+  --blush:#f3b3c0;
+  --pink:#ff5f9c;
+  --ink:#22040f;
+  --disp:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;
+  --body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+  --edge:clamp(22px,5vw,72px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--room)}
+body{color:var(--lit);font-family:var(--body);-webkit-font-smoothing:antialiased}
+::selection{background:var(--pink);color:var(--ink)}
+#bar{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block}
+#track{height:760vh;height:760svh}
+
+/* ---- the drink, before the first sip ---- */
+#intro{
+  position:fixed;inset:0;height:100vh;height:100svh;pointer-events:none;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(30px + env(safe-area-inset-top)) var(--edge) calc(22px + env(safe-area-inset-bottom));
+}
+#intro[hidden]{display:none}
+#intro::before{content:"";position:absolute;inset:0 0 auto;height:32svh;z-index:-1;background:linear-gradient(rgba(10,2,7,.72),rgba(10,2,7,.5) 45%,transparent)}
+@media (min-aspect-ratio:1/1){#intro::before{display:none}}
+#intro p{margin:0}
+.name{
+  font-family:var(--disp);font-style:italic;font-weight:600;letter-spacing:-.025em;
+  font-size:clamp(32px,min(11.4vw,5.5svh),60px);line-height:.98;max-width:5.6em;text-wrap:balance;overflow-wrap:anywhere;
+}
+.cue{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:500}
+.cue a{pointer-events:auto;color:var(--blush);padding:12px 0;text-underline-offset:5px;text-decoration-thickness:1px}
+@media (min-aspect-ratio:1/1){
+  .name{font-size:clamp(44px,min(6.4vw,15svh),112px);line-height:.94;max-width:5.2em;margin-top:auto!important}
+  #intro{justify-content:flex-end;gap:clamp(18px,4svh,40px)}
+}
+
+/* ---- the bottom of the glass ---- */
+#card{
+  position:fixed;inset:0;height:100vh;height:100dvh;overflow-y:auto;
+  display:flex;text-align:center;visibility:hidden;transition:color .16s;
+}
+#card.on{visibility:visible}
+.in{margin:0 auto;width:100%;max-width:1100px;padding:var(--top,30vh) var(--edge) calc(22px + env(safe-area-inset-bottom))}
+h1{
+  font-family:var(--disp);font-style:italic;font-weight:600;letter-spacing:-.03em;
+  font-size:var(--fs,60px);line-height:var(--lead,.9);margin:0 calc(var(--edge) * -1);white-space:nowrap;
+}
+.replied .in{margin:auto;padding-top:28px}
+.replied h1{font-size:clamp(44px,min(15vw,18svh),140px);line-height:.94;margin:0;padding-bottom:.14em;white-space:normal;text-wrap:balance;overflow-wrap:anywhere}
+.rest{transition:opacity .5s,transform .7s cubic-bezier(.16,.9,.3,1)}
+#card:not(.open) .rest{opacity:0;transform:translateY(18px)}
+.facts{margin:calc(clamp(10px,2.6svh,28px) + var(--fs,60px)*.10) 0 0;padding:0;list-style:none;font-size:clamp(17px,1.4vw,20px);line-height:1.5;font-weight:500}
+.facts:empty{display:none}
+.facts a{color:inherit;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
+.ask{display:flex;gap:12px;justify-content:center;margin:clamp(22px,4.4svh,42px) auto 0;max-width:430px}
+.btn{
+  appearance:none;cursor:pointer;touch-action:manipulation;white-space:nowrap;flex:1 1 0;
+  font:600 18px/1 var(--body);border-radius:999px;min-height:58px;padding:0 20px;
+  border:1.5px solid transparent;transition:background-color .18s,border-color .18s,transform .12s;
+}
+.btn:active{transform:scale(.975)}
+.btn:disabled{cursor:default;opacity:.6}
+.yes{background:var(--pink);color:var(--ink)}
+.no{background:rgba(10,2,7,.5);color:var(--lit);border-color:rgba(255,240,234,.42)}
+@media (hover:hover){.yes:hover{background:#ff7fb0}.no:hover{border-color:var(--lit)}}
+.change{
+  appearance:none;background:none;border:0;cursor:pointer;color:inherit;
+  font:500 17px/1.3 var(--body);padding:14px 10px;text-decoration:underline;
+  text-decoration-thickness:1px;text-underline-offset:5px;
+}
+:is(.btn,.change,.cue a,.facts a):focus-visible{outline:3px solid var(--lit);outline-offset:4px;border-radius:999px}
+#title:focus{outline:none}
+.err{margin:16px 0 0;font-size:16px;color:#ffc9d2}
+.err:empty{display:none}
+.ask.many{flex-wrap:wrap;gap:10px}
+.ask.many .btn{flex:0 0 auto;min-width:62px;padding:0 18px}
+.ask.many .just{flex:1 1 100%}
+.bringing{margin:clamp(18px,3.4svh,34px) 0 -8px;font-size:clamp(18px,1.5vw,21px);font-weight:600}
+.bringing:empty{display:none}
+
+/* ---- the menu: under the RSVP on phones, either side of it on a computer ---- */
+.menu{margin:clamp(52px,9svh,84px) auto 0;display:grid;gap:44px}
+.menu[hidden]{display:none}
+.menu h2{font:600 17px/1.2 var(--body);margin:0 0 18px;color:var(--blush)}
+.menu h2:not(:first-child){margin-top:38px}
+.menu ul{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.menu b{display:block;font-family:var(--disp);font-style:italic;font-weight:600;font-size:var(--dish,27px);line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+.menu span{display:block;margin-top:5px;font-size:17px;line-height:1.35;font-weight:500;color:#e2bdbf;text-wrap:balance}
+@media (min-width:700px){.menu{grid-template-columns:1fr 1fr;max-width:760px}}
+.sides .menu{margin:0;max-width:none}
+.sides .menu section{position:absolute;top:50%;transform:translateY(-50%);width:var(--col)}
+#card.sides .menu{transform:none}
+.sides .menu section{transition:transform .8s cubic-bezier(.16,.9,.3,1)}
+#card.sides:not(.open) .food{transform:translate(-36px,-50%)}
+#card.sides:not(.open) .drinks{transform:translate(36px,-50%)}
+.sides .food{left:40px;text-align:left}
+.sides .drinks{right:40px;text-align:right}
+.sides .in{max-width:calc(100vw - 2*var(--gut));padding-left:0;padding-right:0}
+.sides h1{margin-left:-60px;margin-right:-60px}
+.sides.replied h1{margin:0;font-size:min(calc(var(--fs)*.86),calc((100vw - 2*var(--gut))*.17))}
+.replied:not(.sides) .in{padding-top:max(36px,11svh)}
+.full .menu :is(h2,span){color:inherit}
+
+/* said yes: the glass fills back up and the type goes dark on pink */
+#card.full{color:var(--ink)}
+#card.full :focus-visible{outline-color:var(--ink)}
+@media (max-width:360px){.btn{padding:0 10px;font-size:17px}}
+@media (max-height:460px){.btn{min-height:50px}}
+</style>
+</head>
+<body>
+<canvas id="bar" aria-hidden="true"></canvas>
+<div id="track"></div>
+<section id="intro" hidden>
+  <p class="name" id="name"></p>
+  <p class="cue"><span>Scroll to drink</span><a href="#rsvp" id="skip">Skip to RSVP</a></p>
+</section>
+<main id="card" inert>
+  <div class="in">
+    <h1 id="title" tabindex="-1"></h1>
+    <div class="rest" aria-live="polite">
+      <ul class="facts" id="facts"></ul>
+      <p class="bringing" id="bringing"></p>
+      <div class="ask" id="ask"></div>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+    <div class="menu rest" id="menu" hidden>
+      <section class="food">
+        <h2>Food</h2>
+        <ul>
+          <li><b lang="it">Pasta a strati con besciamella</b><span>Homemade pasta with meat and cream sauce layers</span></li>
+          <li><b lang="it">Maiale brasato al vino rosso</b><span>Italian braised pork</span></li>
+          <li><b lang="it">Sorpresa italiana</b><span>Italian surprise</span></li>
+        </ul>
+        <h2>Dessert</h2>
+        <ul>
+          <li><b lang="it">Amaretti</b><span>Soft almond cookies</span></li>
+        </ul>
+      </section>
+      <section class="drinks">
+        <h2>Drinks</h2>
+        <ul>
+          <li><b lang="es">Tinto con Limón</b><span>Red wine and lemonade</span></li>
+          <li><b lang="it">L’Ape Re</b><span>Gin, honey, lemon, sage</span></li>
+          <li><b lang="it">Birra</b><span>Beer</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+/* Shows the rendered film: the moment between two frames, then what a camera
+   adds (highlights bleeding, grain), then the pink coming up after a yes. */
+out vec4 frag;
+uniform sampler2D uA,uB,uM;uniform float uStep,uBlur,uOne,uMix,uTime,uSeed,uGlow,uFill,uK,uLift;uniform vec2 uRes,uFrame;uniform vec3 uDrift;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
+vec3 at(vec2 uv,float l){return mix(textureLod(uA,uv,l).rgb,textureLod(uB,uv,l).rgb,uOne>.5?0.:uMix);}
+vec3 blur(vec2 uv,float l){vec2 e=exp2(l)*.5/uFrame;return(at(uv+e,l)+at(uv-e,l)+at(uv+vec2(e.x,-e.y),l)+at(uv+vec2(-e.x,e.y),l))*.25;}
+/* The motion map says how far each spot travels before the next frame. x, y: shares of the frame height, y down. */
+vec2 mv(vec2 uv){
+  vec2 n=(textureLod(uM,uv,0.).rg*255.-128.)/127.;
+  return sign(n)*n*n*.12*uStep*vec2(uFrame.y/uFrame.x,1.);
+}
+/* do both frames show the same thing here, if it moved by v? */
+float miss(vec2 uv,vec2 v,float t){return length(textureLod(uA,uv-v*t,0.).rgb-textureLod(uB,uv+v*(1.-t),0.).rgb);}
+/* Which thing is passing over this spot at time t? Look around for a motion that really leads here,
+   and prefer the one that moves most: in the glass, that is the one in front. */
+vec2 flow(vec2 uv,float t){
+  vec2 v=mv(uv);v=mv(uv-v*t);
+  vec2 best=v,calm=v;float e=length(mv(uv-v*t)-v)-.25*length(v);
+  float r=max(length(mv(uv)),length(v))*.9+.004;
+  for(int i=0;i<8;i++){
+    float a=float(i)*.7854+.39;vec2 q=uv+vec2(cos(a)*uFrame.y/uFrame.x,sin(a))*r*(i%2==0?1.:.5);
+    vec2 c=mv(q),d=mv(uv-c*t);float k=length(d-c)-.25*length(c);
+    if(k<e-.0006){e=k;best=c;}
+    if(length(c)<length(calm))calm=c;
+  }
+  /* next to something fast: if the slower neighbour explains the picture clearly better, believe it */
+  if(length(best-calm)>.0015&&miss(uv,calm,t)+.05<miss(uv,best,t))best=calm;
+  return best;
+}
+vec3 tween(vec2 uv,float t){
+  vec2 v=uStep>0.?flow(uv,t):vec2(0.);
+  if(uBlur>.01){                                  /* only when the scroll is really moving */
+    vec3 s=vec3(0.);float j=h(gl_FragCoord.xy+uSeed*3.);
+    for(int i=0;i<7;i++){vec2 o=v*((float(i)+j)/7.-.5)*uBlur;vec3 a=textureLod(uA,uv-v*t+o,0.).rgb;s+=uOne>.5?a:mix(a,textureLod(uB,uv+v*(1.-t)+o,0.).rgb,t);}
+    return s/7.;
+  }
+  if(uOne>.5)return textureLod(uA,uv-v*t,0.).rgb;
+  vec3 a=textureLod(uA,uv-v*t,0.).rgb,b=textureLod(uB,uv+v*(1.-t),0.).rgb;
+  /* where the two still disagree, show the nearer frame instead of a double image */
+  float d=smoothstep(.04,.16,length(a-b));
+  return mix(a,b,mix(t,smoothstep(.40,.60,t),d));
+}
+void main(){
+  vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);
+  float cover=max(uRes.x/uFrame.x,uRes.y/uFrame.y)*uDrift.z;
+  vec2 uv=((px-uRes*.5)/cover+uFrame*.5)/uFrame+uDrift.xy;uv.y+=uLift;
+  vec3 c=abs(uMix)>.001||uBlur>.01?tween(uv,uMix):textureLod(uA,uv,0.).rgb;
+  vec3 b=blur(uv,3.2)*.40+blur(uv,4.8)*.35+blur(uv,6.2)*.25;
+  c=1.-(1.-c)*(1.-max(b-.20,0.)*vec3(.40,.26,.28));
+  c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.04)*1.06;
+  float room=n2(uv*vec2(5.,4.)+vec2(uTime*.23,-uTime*.17))-.5;
+  c*=1.+uGlow*room*(.10+.75*smoothstep(.10,.34,dot(b,vec3(.5,.3,.2)))*smoothstep(.50,.30,uv.y));
+  vec2 q=gl_FragCoord.xy/uRes.y,v=(gl_FragCoord.xy/uRes-.5)*vec2(min(1.,uRes.x/uRes.y*1.4),1.);
+  c*=1.-.45*smoothstep(.28,.85,length(v));
+  if(uFill>0.){
+    float asp=uRes.x/uRes.y,mov=uFill*(1.-uFill)*4.;
+    float top=uFill*1.14-.05+(q.x/asp-.5)*.10*sin(uFill*9.)*mov+.012*mov*(n2(vec2(q.x*9.,uTime*1.2))-.5);
+    float cl=n2(q*vec2(2.6,1.8)+uTime*.05)*.6+n2(q*vec2(6.,4.)-uTime*.07)*.4;
+    vec3 k=mix(vec3(.90,.20,.40),vec3(1.,.55,.66),smoothstep(0.,1.,q.y+(cl-.5)*.55));
+    k+=vec3(.10,.13,.12)*smoothstep(.022,0.,top-q.y);
+    for(int i=0;i<2;i++){
+      float cell=.042+.05*float(i);vec2 g=q/cell;float cx=floor(g.x);
+      g.y-=uTime*(.25+.45*h(vec2(cx,float(i)+3.)));vec2 id=floor(g),f=fract(g)-.5;
+      float r0=h(id+float(i)*3.+11.);if(r0>.10)continue;
+      f-=(vec2(h(id.yx+5.),r0*9.)-.5)*.5;float r=.04+r0*1.1,m=length(f);
+      k+=vec3(.14,.17,.16)*smoothstep(r,r*.8,m)*(.12+.88*smoothstep(r*.4,r,m)*smoothstep(-.6,.8,f.y/r));
+    }
+    c=mix(c,k,smoothstep(top+.0016,top-.0016,q.y));
+  }
+  c=c*.97+vec3(.012,.008,.010);
+  float l=dot(c,vec3(.3,.6,.1));vec2 g=floor(gl_FragCoord.xy/uK);
+  c+=(h(g+uSeed*17.)+h(g*1.37+uSeed*31.+7.)-1.)*.028*(.30+.70*(1.-abs(2.*l-1.)));
+  frag=vec4(c,1.);
+}
+</script>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+/* the party's own backend (nye-worker/), separate from the rest of reidsparty.com */
+var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var EP = local ? '/exec' : 'https://reidsparty-nye.reid-f55.workers.dev/';
+var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var clamp = function(x){ return x < 0 ? 0 : x > 1 ? 1 : x; };
+var span = function(a, b, x){ return clamp((x - a) / (b - a)); };
+var ease = function(x){ return x * x * (3 - 2 * x); };
+
+/* ------------------------------------------------------------------ film --
+ * The drink is a rendered film and the scroll is the projector: nye-film/tall
+ * for phones, nye-film/wide for everything else. nye-render/ makes the frames.
+ * STEPS says where in the scroll each frame belongs. The headline in the film
+ * sits where TYPE says, so the real one can take over from it exactly. */
+var line = function(a, b, n){ var o = []; for (var i = 0; i < n; i++) o.push(a + (b - a) * i / n); return o; };
+var STEPS = line(.03, .43, 112).concat(line(.43, .65, 104), line(.65, .972, 168), [.972]), LAST = STEPS.length - 1;
+var TYPE = { tall: {w:810, h:1440, size:.0800, y:.3700, lead:.905}, wide: {w:1600, h:900, size:.1900, y:.3450, lead:.8947} };
+
+var cv = $('bar'), gl = cv.getContext('webgl2', {antialias:false, alpha:false});
+var card = $('card'), intro = $('intro'), title = $('title');
+var want = 0, p = 0, fill = 0, fillTo = 0, W = 0, HH = 0, lift = 0, U = {}, ready = false, film = null;
+
+/* Frames arrive coarse first (both ends, then every 48th, 16th ...) so the whole
+   story works within a second or two and sharpens as the rest come in. */
+function Film(shape){
+  this.shape = shape; this.mw = Math.round(TYPE[shape].w / 6); this.mh = Math.round(TYPE[shape].h / 6); this.blob = []; this.bmp = {}; this.busy = {}; this.gone = false; this.map = null;
+  var order = ['end', 0, LAST], seen = {0:1}, level = {end:-9}; seen[LAST] = 1; level[0] = level[LAST] = -9; this.f = 0;
+  [48, 16, 8, 4, 2, 1].forEach(function(s, lvl){ for (var i = 0; i <= LAST; i += s) if (!seen[i]){ seen[i] = 1; level[i] = lvl; order.push(i); } });
+  var me = this, next = function(){
+    if (me.gone || !order.length) return;
+    /* coarse before fine, but whatever is close to where the scroll is now jumps the queue */
+    var pick = 0, best = 1e9;
+    order.forEach(function(i, n){ var c = level[i] * 70 + (level[i] < 0 ? 0 : Math.abs(i - me.f - 12)); if (c < best){ best = c; pick = n; } });
+    /* once every 8th frame is in, the motion between them is worth more than the rest */
+    if (me.wait && level[order[pick]] > 2){ me.wait.push(next); return; }
+    var i = order.splice(pick, 1)[0];
+    fetch('nye-film/' + shape + '/' + (i === 'end' ? i : String(i).padStart(3, '0')) + '.webp').then(function(r){ if (!r.ok) throw 0; return r.blob(); })
+      .then(function(b){ me.blob[i] = b; if (i === 'end' || i === 0) me.open(i); if (i === 0) me.motion(); }, function(){ if ((me.miss = (me.miss || 0) + 1) < 40) order.push(i); }).then(next);
+  };
+  for (var k = 0; k < 6; k++) next();
+}
+/* motion.bin: for each frame, how far everything in it moves before the next one, on a grid of
+   6 pixel cells. With it the page slides between two sharp frames; without it, it shows the nearer one. */
+Film.prototype.motion = function(){
+  var me = this; if (me.asked || !window.DecompressionStream) return; me.asked = true; me.wait = [];
+  var go = function(){ var w = me.wait; me.wait = null; w.forEach(function(f){ f(); }); };
+  fetch('nye-film/' + me.shape + '/motion.bin').then(function(r){ if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })
+    .then(function(b){ if (b.byteLength === LAST * me.mw * me.mh * 2) me.map = new Uint8Array(b); }).catch(function(){}).then(go);
+};
+/* undo the neighbour prediction for one frame, as x, y pairs */
+Film.prototype.field = function(i){
+  var w = this.mw, h = this.mh, src = this.map, out = new Uint8Array(w * h * 2);
+  for (var c = 0; c < 2; c++){
+    var q = (i * 2 + c) * w * h;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++, q++){
+      var o = (y * w + x) * 2 + c, l = x ? out[o - 2] : y ? out[o - w * 2] : 128, u = y ? out[o - w * 2] : l, k = x && y ? out[o - w * 2 - 2] : u;
+      var lo = l < u ? l : u, hi = l < u ? u : l, g = l + u - k;
+      out[o] = src[q] + (g < lo ? lo : g > hi ? hi : g);
+    }
+  }
+  return out;
+};
+/* Frames are decoded by two background workers, because iPhones otherwise do it on the
+   thread that draws the page. No colour or alpha conversion: the fastest way to a texture. */
+var crew = [], jobs = {}, job = 0;
+function unpack(b){
+  var o = {premultiplyAlpha:'none', colorSpaceConversion:'none'};
+  try { return createImageBitmap(b, o).catch(function(){ return createImageBitmap(b); }); } catch (e){ return createImageBitmap(b); }
+}
+try {
+  var src = URL.createObjectURL(new Blob([unpack + ';onmessage=function(e){unpack(e.data[1]).then(function(b){postMessage([e.data[0],b],[b]);},function(){postMessage([e.data[0],null]);});};'], {type:'text/javascript'}));
+  for (var c = 0; c < 2; c++) crew.push(new Worker(src));
+  crew.forEach(function(w){
+    w.onmessage = function(e){ var d = jobs[e.data[0]]; if (!d) return; delete jobs[e.data[0]]; if (e.data[1]) d[1](e.data[1]); else unpack(d[0]).then(d[1], d[2]); };
+    w.onerror = function(){ crew = []; Object.keys(jobs).forEach(function(k){ var d = jobs[k]; delete jobs[k]; unpack(d[0]).then(d[1], d[2]); }); };
+  });
+} catch (e){ crew = []; }
+function bitmap(b){
+  if (!crew.length) return unpack(b);
+  return new Promise(function(ok, no){ jobs[++job] = [b, ok, no]; crew[job % crew.length].postMessage([job, b]); });
+}
+Film.prototype.open = function(i){
+  var me = this; if (me.bmp[i] || me.busy[i] || !me.blob[i]) return;
+  me.busy[i] = 1;
+  bitmap(me.blob[i]).then(function(b){ delete me.busy[i]; if (me.gone) b.close(); else me.bmp[i] = b; }, function(){ delete me.busy[i]; });
+};
+/* the nearest open frame at or before i (d = -1), or at or after it (d = 1) */
+Film.prototype.near = function(i, d){
+  for (; i >= 0 && i <= LAST; i += d) if (this.bmp[i]) return i;
+  return -1;
+};
+/* Open the frames the scroll is about to need. v is film frames per screen frame:
+   the faster it goes, the wider the gaps, so decoding always keeps up. */
+Film.prototype.tend = function(f, v){
+  this.f = f;
+  var d = v < 0 ? -1 : 1, s = 1, i, k, keep = {}, me = this; v = Math.abs(v);
+  while (s < 16 && v > s * .8) s *= 2;   /* never more than about one new frame per screen refresh */
+  var want = function(i){ if (i >= 0 && i <= LAST){ keep[i] = 1; if (Object.keys(me.busy).length < 8) me.open(i); } };
+  var at = Math.floor(f / s) * s;
+  for (k = 0; k <= 10; k++){ want(at + k * s * d); if (k < 5) want(at - k * s * d); }
+  for (k = 1; k <= 2; k++){ want((Math.round(f / 16) + k) * 16); want((Math.round(f / 16) - k) * 16); }
+  for (i in this.bmp) if (i !== 'end' && i !== '0' && !keep[i] && Math.abs(i - f) > 20){ this.bmp[i].close(); delete this.bmp[i]; }
+  return s;
+};
+Film.prototype.close = function(){ this.gone = true; for (var j in this.bmp) this.bmp[j].close(); this.bmp = {}; };
+
+var slot = [{}, {}, {}, {}, {}, {}], field = [{}, {}, {}], tick = 0, loads = 0;
+function setup(){
+  if (!gl) return;
+  var mk = function(t, src){ var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+  var pr = gl.createProgram();
+  gl.attachShader(pr, mk(gl.VERTEX_SHADER, '#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, $('fs').textContent.trim()));
+  gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  'uA uB uM uStep uBlur uOne uMix uTime uSeed uGlow uFill uK uLift uRes uFrame uDrift'.split(' ').forEach(function(n){ U[n] = gl.getUniformLocation(pr, n); });
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  slot.forEach(function(s, i){
+    s.t = gl.createTexture(); s.i = null; s.used = 0; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, s.t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  });
+  field.forEach(function(s, i){
+    s.t = gl.createTexture(); s.i = null; s.used = 0; gl.activeTexture(gl.TEXTURE0 + slot.length + i); gl.bindTexture(gl.TEXTURE_2D, s.t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  });
+  ready = true;
+}
+/* the same for a frame's motion */
+function fieldUnit(i){
+  var id = film.shape + i, o = 0, n;
+  for (n = 0; n < field.length; n++){ if (field[n].i === id){ field[n].used = ++tick; return slot.length + n; } if (field[n].used < field[o].used) o = n; }
+  gl.activeTexture(gl.TEXTURE0 + slot.length + o); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, film.mw, film.mh, 0, gl.RG, gl.UNSIGNED_BYTE, film.field(i));
+  field[o].i = id; field[o].used = ++tick; return slot.length + o;
+}
+/* which texture unit holds this frame, uploading it over the least recently used one if none does */
+function unit(key){
+  var id = film.shape + key, o = 0;
+  for (var i = 0; i < slot.length; i++){ if (slot[i].i === id){ slot[i].used = ++tick; return i; } if (slot[i].used < slot[o].used) o = i; }
+  var s = slot[o], b = film.bmp[key]; gl.activeTexture(gl.TEXTURE0 + o);
+  if (s.w === b.width && s.h === b.height) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, b);
+  else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); s.w = b.width; s.h = b.height; }
+  loads++; gl.generateMipmap(gl.TEXTURE_2D); s.i = id; s.used = ++tick; return o;
+}
+
+var T = TYPE.tall, drawn = 0, offY = 0;
+function size(){
+  W = cv.clientWidth; HH = cv.clientHeight;
+  var shape = W > HH ? 'wide' : 'tall', k = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (W * HH)));   /* the film has about 1.4 million pixels, more than 2.4 buys nothing */
+  cv.width = Math.round(W * k); cv.height = Math.round(HH * k);
+  if (gl) gl.viewport(0, 0, cv.width, cv.height);
+  if (!film || film.shape !== shape){ if (film) film.close(); film = new Film(shape); }
+  T = TYPE[shape]; drawn = Math.max(W / T.w, HH / T.h) * T.h; offY = (HH - drawn) / 2;
+  var st = card.style;
+  st.setProperty('--fs', T.size * drawn + 'px'); st.setProperty('--lead', T.lead);
+  /* first baseline of the film's headline */
+  var x = document.createElement('canvas').getContext('2d'); x.font = 'italic 600 100px "Bodoni Moda"';
+  var mt = x.measureText('H'), up = mt.fontBoundingBoxAscent / 100, dn = mt.fontBoundingBoxDescent / 100;
+  st.setProperty('--top', offY + T.y * drawn - ((T.lead - up - dn) / 2 + up) * T.size * drawn + 'px');
+  /* the film's headline is as wide as the film is tall; is there a menu's width left on both sides? */
+  var gut = (W - drawn) / 2, sides = shape === 'wide' && gut >= 236 && HH >= 560;
+  card.classList.toggle('sides', sides);
+  st.setProperty('--gut', gut + 'px'); st.setProperty('--col', gut - 58 + 'px');
+  if (sides) st.setProperty('--dish', Math.max(23, Math.min(34, gut * .086)) + 'px'); else st.removeProperty('--dish');
+  place();
+}
+/* if the words sit low on this screen, slide the opening shot up to clear them */
+function place(){
+  lift = 0; if (intro.hidden) return;
+  /* a long name gets smaller type, never a word cut in half */
+  var nm = $('name'), s = nm.style; s.fontSize = s.maxWidth = ''; s.overflowWrap = 'normal'; s.maxWidth = getComputedStyle(nm).maxWidth;
+  for (var z = parseFloat(getComputedStyle(nm).fontSize), n = 0; nm.scrollWidth > nm.clientWidth + 1 && z > 20 && n < 40; n++) s.fontSize = (z *= .95) + 'px';
+  s.overflowWrap = '';
+  if (W > HH) return;
+  var base = offY + .822 * drawn, cue = $('skip').getBoundingClientRect().top - 6;
+  lift = Math.max(0, base - cue) / drawn;
+}
+
+var last = 0, seed = 0, vel = 0, speed = 0, still = 0, shown = 0, glow = 0, pace = 0;
+function frame(t){
+  var dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
+  var end = $('track').offsetHeight - innerHeight;
+  want = lost ? 1 : clamp(scrollY / Math.max(1, end));
+  /* a spring with no bounce: speed changes smoothly too, so wheel clicks and flicks turn into one glide */
+  var was = p, w = calm ? 60 : 18, x = p - want, e = Math.exp(-w * dt), n = (vel + w * x) * dt;
+  p = want + (x + n) * e; vel = (vel - w * n) * e;
+  if (Math.abs(want - p) < .00004 && Math.abs(vel) < .0004){ p = want; vel = 0; }
+  p = clamp(p); still = p === was ? still + dt : 0;
+
+  var o = 1 - span(.012, .07, p);
+  intro.style.opacity = o; intro.style.visibility = o ? 'visible' : 'hidden';
+  var on = p > .980;
+  if (on !== card.classList.contains('on')){ card.classList.toggle('on', on); card.inert = !on; }
+  card.classList.toggle('open', on);
+  var to = fillTo && on ? 1 : 0;
+  fill = calm ? to : fill + (to - fill) * Math.min(1, dt * (to ? 2.1 : 5)); if (Math.abs(to - fill) < .004) fill = to;
+  card.classList.toggle('full', fill > .62);
+
+  if (ready) draw(t / 1000, on, dt);
+  requestAnimationFrame(frame);
+}
+function draw(time, on, dt){
+  /* where are we in the film */
+  var k = 0; while (k < LAST && STEPS[k + 1] <= p) k++;
+  var f = k < LAST ? k + clamp((p - STEPS[k]) / (STEPS[k + 1] - STEPS[k])) : LAST;
+  speed += ((f - shown) - speed) * .5; pace += (Math.abs(f - shown) / (dt * 60 || 1) - pace) * .35; shown = f;
+  var s = film.tend(f, speed), m = 0, A, B, gap = 0, from = 0, one = 0; loads = 0;
+  if (on && film.bmp.end) A = B = unit('end');
+  else {
+    var lo = Math.floor(f / s) * s, a = film.near(lo, -1), b = film.near(Math.min(LAST, lo + s), 1);
+    if (a < 0) a = b; if (b < 0) b = a; if (a < 0) return;
+    gap = b - a; from = a;
+    if (gap > 2 || !film.map){
+      /* frames too far apart to blend without seeing double: take the nearer one and slide it to where we are */
+      if (f - a > b - f) from = b;
+      A = B = unit(from); one = 1; gap = film.map ? 1 : 0; m = gap * Math.max(-3, Math.min(3, f - from));
+    } else {
+      m = gap ? clamp((f - a) / gap) : 0;
+      /* only once everything has been quiet for a while, settle very slowly onto one whole frame */
+      m += (Math.round(m) - m) * ease(span(.25, 1.25, still));
+      A = unit(a); B = unit(b);
+    }
+    film.at = [f, a, b, s];
+    /* have the next one on the card before it is needed */
+    var c = film.near(speed < 0 ? a - 1 : b + 1, speed < 0 ? -1 : 1); if (!loads && c >= 0 && Math.abs(c - f) < 4 * s) unit(c);
+  }
+  gl.uniform1i(U.uA, A); gl.uniform1i(U.uB, B); gl.uniform1f(U.uOne, one);
+  /* the motion between the frames; smeared along its path only when the scroll is really moving */
+  var go = gap && film.map;
+  gl.uniform1i(U.uM, go ? fieldUnit(Math.min(from, LAST - 1)) : slot.length); gl.uniform1f(U.uStep, go ? gap : 0);
+  gl.uniform1f(U.uBlur, go && !calm ? .6 * span(1.4, 4.5, pace) * pace / gap : 0);
+  if (!calm) seed = (seed + 1) % 61;
+  /* a hand holding the camera, gone before the headline has to line up */
+  var d = calm ? 0 : 1 - span(.80, .95, p);
+  gl.uniform3f(U.uDrift, d * .0050 * Math.sin(time * .53), d * .0030 * Math.sin(time * .41 + 1), 1 + d * (.014 + .004 * Math.sin(time * .31)));
+  /* the lights shimmer, except while the film's own headline is in the picture */
+  var g = calm ? 0 : on && film.bmp.end ? 1 : 1 - span(.78, .83, p); glow = g < glow ? g : glow + (g - glow) * .03;
+  gl.uniform1f(U.uGlow, glow);
+  gl.uniform1f(U.uMix, m); gl.uniform1f(U.uTime, calm ? 0 : time % 1000); gl.uniform1f(U.uSeed, seed); gl.uniform1f(U.uFill, fill);
+  gl.uniform1f(U.uK, Math.max(1, cv.width / W * .8)); gl.uniform1f(U.uLift, lift * (1 - ease(span(.02, .16, p))));
+  gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform2f(U.uFrame, T.w, T.h);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/* ------------------------------------------------------------------ rsvp -- */
+var id = decodeURIComponent(location.search.slice(1).split('&')[0]).replace(/=$/, '').toLowerCase();
+var guest = null, lost = false;
+
+function call(body){
+  return fetch(EP, {method:'POST', body:JSON.stringify(body)}).then(function(r){ return r.json(); });
+}
+function button(cls, label, fn){
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = cls; b.textContent = label; b.addEventListener('click', fn);
+  return b;
+}
+function facts(p, first, last){
+  var ul = $('facts'); ul.textContent = '';
+  if (!p) return;
+  var line = function(text, href){
+    var li = document.createElement('li'), to = li;
+    if (href){ to = document.createElement('a'); to.href = href; to.target = '_blank'; to.rel = 'noopener'; li.appendChild(to); }
+    to.textContent = text; ul.appendChild(li);
+  };
+  if (first) line(first);
+  line(p.date + ', ' + p.time); line(p.place, p.map); line(p.dress);
+  if (last) line(last);
+}
+var people = function(k){ return k === 1 ? '1 guest' : k + ' guests'; };
+/* views: ask, many (how many are they bringing), yes, no */
+function show(view, moved){
+  var ask = $('ask'), n = guest.name, max = guest.plus || 0, i;
+  ask.textContent = $('err').textContent = $('bringing').textContent = '';
+  var done = view === 'yes' || view === 'no';
+  card.classList.toggle('replied', done); ask.classList.toggle('many', view === 'many' && max > 1);
+  fillTo = view === 'yes' ? 1 : 0;
+  if (!done){
+    title.textContent = 'New Year’s'; title.appendChild(document.createElement('br')); title.append('Eve party');
+  } else title.textContent = view === 'yes' ? 'See you there, ' + n + '.' : 'Next time, ' + n + '.';
+  if (view === 'ask'){
+    ask.appendChild(button('btn yes', 'I’ll be there', function(){ if (max) show('many', true); else reply('yes', 0); }));
+    ask.appendChild(button('btn no', 'Can’t make it', function(){ reply('no', 0); }));
+  } else if (view === 'many'){
+    $('bringing').textContent = max === 1 ? 'Bringing someone?' : 'How many are you bringing?';
+    ask.appendChild(button('btn no just', 'Just me', function(){ reply('yes', 0); }));
+    for (i = 1; i <= max; i++) (function(k){
+      var b = button('btn yes', max === 1 ? 'Plus one' : '+' + k, function(){ reply('yes', k); });
+      if (max > 1) b.setAttribute('aria-label', 'Bringing ' + people(k)); ask.appendChild(b);
+    })(i);
+  } else ask.appendChild(button('change', 'Change my answer', function(){ show('ask', true); }));
+  facts(view === 'no' ? null : guest.party,
+    view === 'yes' ? (guest.bring ? 'You and ' + (max === 1 ? 'your plus-one' : people(guest.bring)) : '') : '',
+    view === 'ask' && max ? (max === 1 ? 'You can bring a plus-one' : 'You can bring up to ' + max + ' people') : '');
+  $('menu').hidden = view === 'no';
+  if (moved){ card.scrollTop = 0; title.focus({preventScroll:true}); }
+}
+function toEnd(smooth){ scrollTo({top: $('track').offsetHeight, behavior: smooth ? 'smooth' : 'instant'}); }
+
+function reply(r, bring){
+  var btns = document.querySelectorAll('#ask button');
+  btns.forEach(function(b){ b.disabled = true; });
+  $('err').textContent = '';
+  call({action:'nyeRsvp', g:id, reply:r, bring:bring}).then(function(res){
+    if (!res.ok) throw new Error(res.error);
+    guest = res; show(r, true);
+  }).catch(function(){
+    btns.forEach(function(b){ b.disabled = false; });
+    $('err').textContent = 'That didn’t go through. Check your signal and tap it again.';
+  });
+}
+/* no invite to show: one plain message, no drink to scroll through */
+function stop(head, line){
+  $('track').style.height = '100svh'; card.classList.add('replied');
+  $('title').textContent = head;
+  var li = document.createElement('li'); li.textContent = line; $('facts').appendChild(li);
+  lost = true; p = want = 1;
+}
+
+history.scrollRestoration = 'manual';
+$('skip').addEventListener('click', function(e){ e.preventDefault(); toEnd(false); });
+setup(); size();
+addEventListener('resize', size);
+if (document.fonts) document.fonts.ready.then(size);
+
+call({action:'nye', g:id}).then(function(res){
+  if (!res.ok) return stop('Ask Reid for your link', 'Everyone gets their own, and this one isn’t on the list.');
+  guest = res;
+  $('name').textContent = res.name + ', you’re invited';
+  show(res.reply || 'ask');
+  intro.hidden = false; place();
+  if (res.reply){ toEnd(false); p = 1; }
+}).catch(function(){
+  stop('Try again in a minute', 'Your invite didn’t load.');
+}).then(function(){
+  size();
+  requestAnimationFrame(frame);
+});
+if (local) window.__nye = { jump: function(x){ scrollTo({top: ($('track').offsetHeight - innerHeight) * x, behavior:'instant'}); }, state: function(){ return {p:p, have:film.blob.filter(Boolean).length, open:Object.keys(film.bmp).length, at:film.at, map:!!film.map, pace:pace}; } };
+})();
+</script>
+</body>
+</html>

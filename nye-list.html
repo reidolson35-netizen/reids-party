@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New Year's Eve - guest links</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a0207">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500..800&family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{--room:#0a0207;--lit:#fff0ea;--skin:#d9a59d;--red:#ff5a6b;--line:rgba(255,220,212,.16)}
+*{box-sizing:border-box}
+html{background:var(--room);color-scheme:dark}
+body{margin:0;color:var(--lit);font:500 17px/1.45 "Hanken Grotesk","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:980px;margin:0 auto;padding:clamp(36px,7vw,80px) 22px 90px}
+h1{font:italic 600 clamp(42px,8vw,72px)/.95 "Bodoni Moda",Didot,Georgia,serif;letter-spacing:-.03em;margin:0 0 14px}
+#sum{margin:0 0 40px;color:var(--skin)}
+label{display:block;margin:0 0 8px;font-weight:600}
+textarea{display:block;width:100%;min-height:104px;padding:14px 16px;resize:vertical;font:inherit;color:var(--lit);
+  background:#1d0912;border:1.5px solid var(--line);border-radius:12px}
+textarea::placeholder{color:#a3766f}
+button{appearance:none;cursor:pointer;font:600 16px/1 "Hanken Grotesk",Arial,sans-serif;border-radius:999px;min-height:44px;padding:0 20px;
+  border:1.5px solid var(--line);background:none;color:var(--lit);white-space:nowrap}
+button:hover{border-color:var(--skin)}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+input{display:block;width:100%;max-width:340px;min-height:50px;padding:0 16px;font:inherit;color:var(--lit);background:#1d0912;border:1.5px solid var(--line);border-radius:12px;margin:0 0 12px}
+input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.give{display:flex;align-items:center;gap:14px;margin:18px 0 6px;font-weight:600}
+.hint{margin:0 0 4px;color:var(--skin);font-size:16px}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;font-weight:600}
+.step button{border:0;min-width:44px;padding:0;font-size:21px}
+.step button:disabled{opacity:.35;cursor:default}
+.step output{min-width:1.5em;text-align:center;font-variant-numeric:tabular-nums}
+.pl{display:flex;align-items:center;gap:10px;color:var(--skin);white-space:nowrap}
+#msg{min-height:1.45em;margin:0 0 30px;color:var(--red)}
+.go,#add{background:var(--lit);color:var(--room);border-color:var(--lit);min-height:50px;padding:0 26px}
+#add{margin:16px 0 10px;}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) 160px auto auto;gap:4px 22px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.who{min-width:0}
+.who b{display:block;font-weight:600;font-size:19px;overflow-wrap:anywhere}
+.who a{color:var(--skin);font-size:15px;text-underline-offset:3px;overflow-wrap:anywhere}
+.st{color:var(--skin)}
+.st.yes{color:var(--lit);font-weight:700}
+.st.yes::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:9px}
+.act{display:flex;gap:6px}
+.rm{border-color:transparent;color:var(--skin);padding:0 12px}
+.empty{padding:26px 0;border-top:1px solid var(--line);color:var(--skin)}
+@media (max-width:860px){li{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;padding:18px 0}.st{text-align:right}.act{justify-content:flex-end}}
+@media (max-width:560px){.st{align-self:start;padding-top:2px}.pl,.act{grid-column:1/-1}.pl{justify-content:space-between}.act{justify-content:space-between}.act button:first-child{flex:1}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Guest links</h1>
+  <p id="sum" role="status">Loading...</p>
+  <form id="gate" hidden>
+    <label for="pass">Passcode</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <button class="go" type="submit">Open the list</button>
+  </form>
+  <div id="list" hidden>
+    <label for="names">Add people, one name per line</label>
+    <textarea id="names" placeholder="Maya&#10;Jordan +2"></textarea>
+    <div class="give"><span id="gl">Plus-ones for each person</span><span id="give"></span></div>
+    <p class="hint">To give one person a different number, put it after their name, like Jordan +2.</p>
+    <button id="add" type="button">Make their links</button>
+    <p id="msg" role="alert"></p>
+    <ul id="rows"></ul>
+  </div>
+</main>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var EP = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '/exec' : 'https://reidsparty-nye.reid-f55.workers.dev/';
+var MAX = 10, KEEP = 'nye-pass', pass = '', give = 0, busy = 0;
+/* the private link carries the passcode after #, which browsers never send anywhere; keep it on this device and tidy the address */
+try { pass = localStorage.getItem(KEEP) || ''; } catch (e){}
+function fromLink(){ if (location.hash.length < 2) return false; pass = decodeURIComponent(location.hash.slice(1)); history.replaceState(null, '', location.pathname); return true; }
+fromLink(); addEventListener('hashchange', function(){ if (fromLink()) load(); });
+function call(b){
+  b.pass = pass; $('msg').textContent = '';
+  return fetch(EP, {method:'POST', body:JSON.stringify(b)}).then(function(r){ return r.json(); }).then(function(r){
+    if (r.ok){ try { localStorage.setItem(KEEP, pass); } catch (e){} return r; }
+    throw r;
+  });
+}
+function oops(r){
+  if (r && (r.error === 'passcode' || r.error === 'slow down')){
+    $('sum').textContent = r.error === 'slow down' ? 'Too many wrong tries. Wait an hour, then try again.' : pass ? 'That passcode isn’t right.' : 'Enter the passcode to see the list.';
+    $('gate').hidden = false; $('list').hidden = true; return;
+  }
+  if ($('list').hidden) $('sum').textContent = 'Couldn’t load the list. Refresh to try again.';
+  else $('msg').textContent = r && r.error === 'full' ? 'That’s more people than the list can hold.' : 'That didn’t save. Check your connection and try again.';
+}
+$('gate').onsubmit = function(e){ e.preventDefault(); pass = $('pass').value.trim(); load(); };
+/* a minus, a number and a plus */
+function stepper(value, what, change){
+  var s = el('span', 'step'), a = el('button', '', '\u2212'), o = el('output', '', value), b = el('button', '', '+');
+  a.type = b.type = 'button'; a.setAttribute('aria-label', 'Fewer ' + what); b.setAttribute('aria-label', 'More ' + what);
+  var set = function(v){ value = v; o.textContent = v; a.disabled = v <= 0; b.disabled = v >= MAX; };
+  a.onclick = function(){ set(value - 1); change(value); }; b.onclick = function(){ set(value + 1); change(value); };
+  set(value); s.append(a, o, b); s.set = set; return s;
+}
+function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function draw(res){
+  $('gate').hidden = true; $('list').hidden = false;
+  var rows = res.rows, n = function(f){ return rows.filter(f).length; }, extra = rows.reduce(function(s, r){ return s + r.bring; }, 0);
+  $('sum').textContent = (n(function(r){ return r.reply === 'yes'; }) + extra) + ' coming' + (extra ? ', counting ' + extra + (extra === 1 ? ' plus-one' : ' plus-ones') : '') + '. ' +
+    n(function(r){ return r.reply === 'no'; }) + ' can’t make it, ' +
+    n(function(r){ return !r.reply; }) + ' haven’t answered.';
+  var ul = $('rows'); ul.textContent = '';
+  if (!rows.length) ul.appendChild(el('li', 'empty', 'Nobody yet. Add names above and each person gets their own link.'));
+  rows.slice().reverse().forEach(function(r){
+    var li = el('li'), who = el('div', 'who'), url = location.origin + '/nye?' + r.id;
+    who.appendChild(el('b', '', r.name));
+    var a = el('a', '', url.replace(/^https?:\/\//, '')); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    who.appendChild(a);
+    var st = el('span', 'st ' + r.reply, r.reply === 'yes' ? (r.bring ? 'Coming +' + r.bring : 'Coming') : r.reply === 'no' ? 'Can’t make it' : r.seen ? 'Opened it' : 'Not opened');
+    var act = el('div', 'act'), cp = el('button', '', 'Copy link'), rm = el('button', 'rm', 'Remove');
+    cp.type = rm.type = 'button';
+    cp.setAttribute('aria-label', 'Copy link for ' + r.name);
+    cp.onclick = function(){
+      navigator.clipboard.writeText(url).then(function(){ cp.textContent = 'Copied'; }, function(){ cp.textContent = 'Couldn’t copy'; })
+        .then(function(){ setTimeout(function(){ cp.textContent = 'Copy link'; }, 1500); });
+    };
+    rm.onclick = function(){
+      if (rm.dataset.sure) return call({action:'nyeRemove', id:r.id}).then(draw, oops);
+      rm.dataset.sure = 1; rm.textContent = 'Really remove?';
+      setTimeout(function(){ delete rm.dataset.sure; rm.textContent = 'Remove'; }, 3000);
+    };
+    var pl = el('div', 'pl'), timer; pl.appendChild(el('span', '', 'Plus-ones'));
+    pl.appendChild(stepper(r.plus, 'plus-ones for ' + r.name, function(v){
+      if (!timer) busy++; clearTimeout(timer);
+      timer = setTimeout(function(){ timer = 0; busy--; call({action:'nyePlus', id:r.id, plus:v}).then(function(res){ if (!busy) draw(res); }, function(e){ oops(e); if (e && e.ok === undefined) load(); }); }, 700);
+    }));
+    act.appendChild(cp); act.appendChild(rm);
+    li.append(who, st, pl, act); ul.appendChild(li);
+  });
+}
+$('add').onclick = function(){
+  var people = $('names').value.split('\n').map(function(s){
+    var m = s.trim().match(/^(.*?)\s*\+\s*(\d+)$/);
+    return m ? {name:m[1], plus:Math.min(MAX, +m[2])} : {name:s.trim(), plus:give};
+  }).filter(function(x){ return x.name; });
+  if (!people.length){ $('names').focus(); return; }
+  $('add').disabled = true;
+  call({action:'nyeAdd', people:people}).then(function(res){ $('names').value = ''; give = 0; gs.set(0); draw(res); }, oops).then(function(){ $('add').disabled = false; });
+};
+var gs = stepper(0, 'plus-ones for each person', function(v){ give = v; }); $('give').appendChild(gs);
+function load(){ call({action:'nyeList'}).then(draw).catch(oops); }
+load();
+addEventListener('focus', function(){ if (!busy && !$('list').hidden) load(); });
+})();
+</script>
+</body>
+</html>
