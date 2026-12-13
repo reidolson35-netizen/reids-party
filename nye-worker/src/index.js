@@ -1,7 +1,7 @@
 /* New Year's Eve RSVPs. One endpoint: POST {action, ...}.
  *   guest  nye {g}                     their invite
  *          nyeRsvp {g, reply, bring}   'yes' or 'no', and how many they bring
- *   host   nyeList, nyeAdd {people:[{name, plus}]}, nyePlus {id, plus}, nyeRemove {id}
+ *   host   nyeList, nyeAdd {people:[{name, plus}]}, nyePlus {id, plus}, nyeSent {id, sent}, nyeRemove {id}
  *          all need {pass}
  * Wrong links and wrong passcodes are counted per address per hour, then refused. */
 const ORIGINS = ['https://reidsparty.com', 'https://www.reidsparty.com'];
@@ -29,7 +29,7 @@ async function wrong(env, kind, ip, limit, add) {
   ]);
 }
 
-const rows = async (env) => (await env.DB.prepare('SELECT id, name, plus, reply, bring, seen FROM guests ORDER BY made, rowid').all()).results;
+const rows = async (env) => (await env.DB.prepare('SELECT id, name, plus, reply, bring, seen, sent FROM guests ORDER BY made, rowid').all()).results;
 
 async function act(p, env, ip) {
   if (p.action === 'nye' || p.action === 'nyeRsvp') {
@@ -58,6 +58,8 @@ async function act(p, env, ip) {
   } else if (p.action === 'nyePlus') {
     const n = whole(p.plus);
     await env.DB.prepare('UPDATE guests SET plus = ?1, bring = MIN(bring, ?1) WHERE id = ?2').bind(n, String(p.id || '')).run();
+  } else if (p.action === 'nyeSent') {
+    await env.DB.prepare('UPDATE guests SET sent = ? WHERE id = ?').bind(p.sent ? 1 : 0, String(p.id || '')).run();
   } else if (p.action === 'nyeRemove') {
     await env.DB.prepare('DELETE FROM guests WHERE id = ?').bind(String(p.id || '')).run();
   } else if (p.action !== 'nyeList') return { ok: false, error: 'unknown action' };

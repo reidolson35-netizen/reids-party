@@ -40,7 +40,13 @@ input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .go,#add{background:var(--lit);color:var(--room);border-color:var(--lit);min-height:50px;padding:0 26px}
 #add{margin:16px 0 10px;}
 ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:minmax(0,1fr) 160px auto auto;gap:4px 22px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:auto minmax(0,1fr) 160px auto auto;gap:4px 22px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+li.empty{display:block}
+.sent{display:grid;justify-items:center;gap:5px;min-width:44px;margin:0;padding:6px 0;cursor:pointer;font-size:14px;line-height:1;font-weight:500;color:var(--skin)}
+.sent input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:28px;height:28px;min-height:0;margin:0;padding:0;border-radius:8px;cursor:pointer}
+.sent:hover input{border-color:var(--skin)}
+.sent input:checked{background:var(--lit);border-color:var(--lit)}
+.sent input:checked::before{content:"";width:7px;height:13px;margin-top:-3px;border:solid var(--room);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .who{min-width:0}
 .who b{display:block;font-weight:600;font-size:19px;overflow-wrap:anywhere}
 .who a{color:var(--skin);font-size:15px;text-underline-offset:3px;overflow-wrap:anywhere}
@@ -50,8 +56,8 @@ li{display:grid;grid-template-columns:minmax(0,1fr) 160px auto auto;gap:4px 22px
 .act{display:flex;gap:6px}
 .rm{border-color:transparent;color:var(--skin);padding:0 12px}
 .empty{padding:26px 0;border-top:1px solid var(--line);color:var(--skin)}
-@media (max-width:860px){li{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;padding:18px 0}.st{text-align:right}.act{justify-content:flex-end}}
-@media (max-width:560px){.st{align-self:start;padding-top:2px}.pl,.act{grid-column:1/-1}.pl{justify-content:space-between}.act{justify-content:space-between}.act button:first-child{flex:1}}
+@media (max-width:860px){.sent{grid-row:span 2;align-self:start}li{grid-template-columns:auto minmax(0,1fr) auto;gap:10px 14px;padding:18px 0}.st{text-align:right}.act{justify-content:flex-end}}
+@media (max-width:560px){.sent{grid-row:auto}.st{align-self:start;padding-top:2px}.pl,.act{grid-column:1/-1}.pl{justify-content:space-between}.act{justify-content:space-between}.act button:first-child{flex:1}}
 </style>
 </head>
 <body>
@@ -78,13 +84,13 @@ li{display:grid;grid-template-columns:minmax(0,1fr) 160px auto auto;gap:4px 22px
 'use strict';
 var $ = function(id){ return document.getElementById(id); };
 var EP = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '/exec' : 'https://reidsparty-nye.reid-f55.workers.dev/';
-var MAX = 10, KEEP = 'nye-pass', pass = '', give = 0, busy = 0;
+var MAX = 10, KEEP = 'nye-pass', pass = '', give = 0, busy = 0, turn = 0, shown = [], later;
 /* the private link carries the passcode after #, which browsers never send anywhere; keep it on this device and tidy the address */
 try { pass = localStorage.getItem(KEEP) || ''; } catch (e){}
 function fromLink(){ if (location.hash.length < 2) return false; pass = decodeURIComponent(location.hash.slice(1)); history.replaceState(null, '', location.pathname); return true; }
 fromLink(); addEventListener('hashchange', function(){ if (fromLink()) load(); });
 function call(b){
-  b.pass = pass; $('msg').textContent = '';
+  b.pass = pass; if (b.action !== 'nyeList'){ turn++; $('msg').textContent = ''; }
   return fetch(EP, {method:'POST', body:JSON.stringify(b)}).then(function(r){ return r.json(); }).then(function(r){
     if (r.ok){ try { localStorage.setItem(KEEP, pass); } catch (e){} return r; }
     throw r;
@@ -110,6 +116,7 @@ function stepper(value, what, change){
 function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 function draw(res){
   $('gate').hidden = true; $('list').hidden = false;
+  shown = res.rows;
   var rows = res.rows, n = function(f){ return rows.filter(f).length; }, extra = rows.reduce(function(s, r){ return s + r.bring; }, 0);
   $('sum').textContent = (n(function(r){ return r.reply === 'yes'; }) + extra) + ' coming' + (extra ? ', counting ' + extra + (extra === 1 ? ' plus-one' : ' plus-ones') : '') + '. ' +
     n(function(r){ return r.reply === 'no'; }) + ' can’t make it, ' +
@@ -121,6 +128,12 @@ function draw(res){
     who.appendChild(el('b', '', r.name));
     var a = el('a', '', url.replace(/^https?:\/\//, '')); a.href = url; a.target = '_blank'; a.rel = 'noopener';
     who.appendChild(a);
+    /* Reid's own tick: did I send this one their link? */
+    var sent = el('label', 'sent'), box = el('input'); box.type = 'checkbox'; box.checked = !!r.sent; box.setAttribute('aria-label', 'Sent to ' + r.name);
+    box.onchange = function(){
+      busy++; call({action:'nyeSent', id:r.id, sent:box.checked}).then(function(){ busy--; r.sent = box.checked ? 1 : 0; }, function(e){ busy--; box.checked = !box.checked; oops(e); });
+    };
+    sent.append(box, 'Sent');
     var st = el('span', 'st ' + r.reply, r.reply === 'yes' ? (r.bring ? 'Coming +' + r.bring : 'Coming') : r.reply === 'no' ? 'Can’t make it' : r.seen ? 'Opened it' : 'Not opened');
     var act = el('div', 'act'), cp = el('button', '', 'Copy link'), rm = el('button', 'rm', 'Remove');
     cp.type = rm.type = 'button';
@@ -137,10 +150,10 @@ function draw(res){
     var pl = el('div', 'pl'), timer; pl.appendChild(el('span', '', 'Plus-ones'));
     pl.appendChild(stepper(r.plus, 'plus-ones for ' + r.name, function(v){
       if (!timer) busy++; clearTimeout(timer);
-      timer = setTimeout(function(){ timer = 0; busy--; call({action:'nyePlus', id:r.id, plus:v}).then(function(res){ if (!busy) draw(res); }, function(e){ oops(e); if (e && e.ok === undefined) load(); }); }, 700);
+      timer = setTimeout(function(){ timer = 0; busy--; var ask = call({action:'nyePlus', id:r.id, plus:v}), t = turn; ask.then(function(res){ if (!busy && t === turn) draw(res); else fresh(); }, function(e){ oops(e); if (e && e.ok === undefined) load(); }); }, 700);
     }));
     act.appendChild(cp); act.appendChild(rm);
-    li.append(who, st, pl, act); ul.appendChild(li);
+    li.append(sent, who, st, pl, act); ul.appendChild(li);
   });
 }
 $('add').onclick = function(){
@@ -155,7 +168,18 @@ $('add').onclick = function(){
 var gs = stepper(0, 'plus-ones for each person', function(v){ give = v; }); $('give').appendChild(gs);
 function load(){ call({action:'nyeList'}).then(draw).catch(oops); }
 load();
-addEventListener('focus', function(){ if (!busy && !$('list').hidden) load(); });
+/* Coming back to the page brings in new answers, but never over something just tapped:
+   a list asked for before the tap doesn't know about it yet. */
+function fresh(){
+  clearTimeout(later);
+  later = setTimeout(function(){
+    if ($('list').hidden) return; if (busy) return fresh();
+    var t = turn; call({action:'nyeList'}).then(function(res){
+      if (busy || t !== turn) fresh(); else if (JSON.stringify(res.rows) !== JSON.stringify(shown)) draw(res);
+    }, function(){});
+  }, 600);
+}
+addEventListener('focus', fresh);
 })();
 </script>
 </body>
