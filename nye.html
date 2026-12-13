@@ -553,7 +553,7 @@ function show(view, moved){
   } else ask.appendChild(button('change', 'Change my answer', function(){ show('ask', true); }));
   facts(view === 'no' ? null : guest.party,
     view === 'yes' ? (guest.bring ? 'You and ' + (max === 1 ? 'your plus-one' : people(guest.bring)) : '') : '',
-    view === 'ask' && max ? (max === 1 ? 'You can bring a plus-one' : 'You can bring up to ' + max + ' people') : '');
+    view === 'ask' && max ? (max === 1 ? 'Please bring a plus one!' : 'You can bring up to ' + max + ' people') : '');
   $('menu').hidden = view === 'no';
   if (moved){ card.scrollTop = 0; title.focus({preventScroll:true}); }
 }
